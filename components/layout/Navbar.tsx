@@ -130,12 +130,12 @@ export default function Navbar({ scrolled }: NavbarProps) {
 
         {/* Desktop Login */}
         <div className="hidden lg:flex items-center">
-          <a
+          <Link
             href="https://b.loandisk.com/"
             className="rounded-full bg-red-600 hover:bg-sky-600 px-7 py-3 text-white font-semibold shadow-lg transition-all duration-300 hover:-translate-y-1"
           >
             CLIENT PORTAL
-          </a>
+          </Link>
         </div>
 
         {/* Mobile Toggle */}
@@ -324,7 +324,7 @@ export default function Navbar({ scrolled }: NavbarProps) {
               {/* Mobile Login Section */}
               <div className="px-5 pb-6 pt-2">
                 <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-                  <a
+                  <Link
                     href="https://b.loandisk.com/"
                     onClick={closeMobileMenu}
                     className="
@@ -348,7 +348,7 @@ export default function Navbar({ scrolled }: NavbarProps) {
                   >
                     <LogIn size={19} />
                     CLIENT PORTAL
-                  </a>
+                  </Link>
                 </div>
               </div>
 
