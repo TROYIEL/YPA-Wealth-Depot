@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
@@ -170,7 +171,7 @@ export default function AdminDashboard() {
           <label className="block text-sm font-semibold text-slate-700">Password<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100" /></label>
           <button disabled={busy || !configured} className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3.5 font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50">{busy && <LoaderCircle className="animate-spin" size={18} />} Sign in securely</button>
         </form>
-        <a href="/" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-sky-700">Return to website <ArrowUpRight size={15} /></a>
+        <Link href="/" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-sky-700">Return to website <ArrowUpRight size={15} /></Link>
       </div>
     </div>
   );
@@ -183,10 +184,10 @@ export default function AdminDashboard() {
     <div data-admin-dashboard className="min-h-screen bg-[#f4f7fb] text-slate-900">
       <div className="mx-auto flex min-h-screen max-w-[1600px]">
         <aside className="hidden w-72 shrink-0 flex-col bg-[#0b1930] px-5 py-7 text-white lg:flex">
-          <a href="/" className="flex items-center gap-3 px-2">
+          <Link href="/" className="flex items-center gap-3 px-2">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-400 font-black text-slate-950">Y</span>
             <span><span className="block font-bold">YPA Content</span><span className="text-xs text-slate-400">Website studio</span></span>
-          </a>
+          </Link>
           <div className="mt-12 px-3 text-[11px] font-bold uppercase tracking-[.2em] text-slate-500">Workspace</div>
           <nav className="mt-3 space-y-1">
             {sections.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => { setActiveSection(id); setError(""); setNotice(""); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${activeSection === id ? "bg-sky-400 text-slate-950 shadow-lg shadow-sky-950/30" : "text-slate-300 hover:bg-white/8 hover:text-white"}`}><Icon size={19} />{label}{id === "media" && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-xs">{media.length}</span>}</button>)}
@@ -197,7 +198,7 @@ export default function AdminDashboard() {
         <section className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-9">
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div><p className="text-sm font-medium text-slate-500">YPA Wealth Depot / Admin</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">Content studio</h1></div>
-            <div className="flex items-center gap-2"><a href="/" target="_blank" className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-sky-300 sm:flex">View website <ArrowUpRight size={16} /></a><button onClick={signOut} aria-label="Sign out" className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 lg:hidden"><LogOut size={18} /></button></div>
+            <div className="flex items-center gap-2"><Link href="/" target="_blank" className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-sky-300 sm:flex">View website <ArrowUpRight size={16} /></Link><button onClick={signOut} aria-label="Sign out" className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 lg:hidden"><LogOut size={18} /></button></div>
           </header>
 
           <nav className="mt-6 flex gap-2 overflow-x-auto pb-1 lg:hidden" aria-label="Dashboard sections">
