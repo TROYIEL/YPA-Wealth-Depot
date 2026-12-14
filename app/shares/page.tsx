@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Container from "@/components/ui/Container";
+import SharesFlyerSlider from "@/components/shares/SharesFlyerSlider";
 import {
   PieChart,
   TrendingUp,
@@ -92,7 +93,7 @@ export default function Shares() {
         </h3>
 
         <p className="mt-6 text-6xl font-bold">
-          UGX 100,000
+          UGX 110,000
         </p>
 
         <p className="mt-4 text-lg text-blue-100">
@@ -168,35 +169,6 @@ export default function Shares() {
     </Container>
   </section>
 
-  <div className="mt-20 rounded-3xl bg-slate-50 p-10 shadow-xl">
-  <h3 className="text-center text-3xl font-bold text-slate-900">
-    Share Investment Calculator
-  </h3>
-
-  <div className="mt-8 grid gap-8 md:grid-cols-3">
-    <div className="rounded-2xl bg-white p-6 text-center shadow">
-      <h4 className="font-semibold">10 Shares</h4>
-      <p className="mt-3 text-3xl font-bold text-sky-500">
-        UGX 1,000,000
-      </p>
-    </div>
-
-    <div className="rounded-2xl bg-white p-6 text-center shadow">
-      <h4 className="font-semibold">25 Shares</h4>
-      <p className="mt-3 text-3xl font-bold text-sky-500">
-        UGX 2,500,000
-      </p>
-    </div>
-
-    <div className="rounded-2xl bg-white p-6 text-center shadow">
-      <h4 className="font-semibold">50 Shares</h4>
-      <p className="mt-3 text-3xl font-bold text-sky-500">
-        UGX 5,000,000
-      </p>
-    </div>
-  </div>
-</div>
-
   {/* CTA */}
   <section className="relative overflow-hidden py-24">
     <Image
@@ -209,12 +181,13 @@ export default function Shares() {
     <div className="absolute inset-0 bg-blue-950/85" />
 
     <Container>
-      <div className="relative z-10 mx-auto max-w-4xl text-center text-white">
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 text-white md:grid-cols-2">
+        <div className="text-center md:text-left">
         <h2 className="text-4xl font-bold md:text-6xl">
           Start Investing Today
         </h2>
 
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/85">
+        <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/85 md:mx-0">
           Purchase shares today and become part of a growing community of
           investors building a stronger financial future.
         </p>
@@ -222,6 +195,9 @@ export default function Shares() {
         <button className="mt-10 rounded-full bg-sky-500 px-10 py-4 font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-sky-600">
           Buy Shares Now
         </button>
+        </div>
+
+        <SharesFlyerSlider />
       </div>
     </Container>
   </section>

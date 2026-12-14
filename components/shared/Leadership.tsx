@@ -110,7 +110,7 @@ const staff: Person[] = [
 
 
 
-export default function Leadership(){
+export default function Leadership({ managedTeam = [], cmsEnabled = false }: { managedTeam?: Person[]; cmsEnabled?: boolean }){
 
 const [selectedPerson,setSelectedPerson] =
 useState<Person | null>(null);
@@ -234,108 +234,31 @@ return (
 <section className="bg-white py-20">
 
 
-<div className="
-mx-auto
-max-w-6xl
-px-6
-">
-
-
-<div className="text-center mb-14">
-
-
-<span className="
-text-sky-500
-uppercase
-tracking-[.3em]
-text-sm
-font-semibold
-">
-
-Leadership
-
-</span>
-
-
-<h2 className="
-mt-4
-text-4xl
-font-bold
-text-slate-900
-">
-
-Meet Our Leadership Team
-
-</h2>
-
-
-</div>
-
-
-
-
-<div className="
-grid
-gap-10
-md:grid-cols-3
-">
-
-{
-leaders.map((person,index)=>(
-
-<Card
-key={person.name}
-person={person}
-index={index}
-/>
-
-))
-}
-
-</div>
-
-
-
-
-
-<h2 className="
-mt-24
-mb-12
-text-center
-text-4xl
-font-bold
-text-sky-500
-">
-
-Staff Members
-
-</h2>
-
-
-
-
-<div className="
-grid
-gap-10
-md:grid-cols-3
-">
-
-{
-staff.map((person,index)=>(
-
-<Card
-key={person.name}
-person={person}
-index={index}
-/>
-
-))
-}
-
-</div>
-
-
-</div>
+{cmsEnabled ? (
+  <div className="mx-auto max-w-6xl px-6">
+    <div className="mb-14 text-center">
+      <span className="text-sm font-semibold uppercase tracking-[.3em] text-sky-500">Our people</span>
+      <h2 className="mt-4 text-4xl font-bold text-slate-900">Meet Our Team</h2>
+    </div>
+    {managedTeam.length ? <div className="grid gap-10 md:grid-cols-3">
+      {managedTeam.map((person, index) => <Card key={person.name} person={person} index={index} />)}
+    </div> : <p className="mx-auto max-w-xl text-center text-slate-500">Our team profiles will be updated soon.</p>}
+  </div>
+) : (
+  <div className="mx-auto max-w-6xl px-6">
+    <div className="mb-14 text-center">
+      <span className="text-sm font-semibold uppercase tracking-[.3em] text-sky-500">Leadership</span>
+      <h2 className="mt-4 text-4xl font-bold text-slate-900">Meet Our Leadership Team</h2>
+    </div>
+    <div className="grid gap-10 md:grid-cols-3">
+      {leaders.map((person, index) => <Card key={person.name} person={person} index={index} />)}
+    </div>
+    <h2 className="mb-12 mt-24 text-center text-4xl font-bold text-sky-500">Staff Members</h2>
+    <div className="grid gap-10 md:grid-cols-3">
+      {staff.map((person, index) => <Card key={person.name} person={person} index={index} />)}
+    </div>
+  </div>
+)}
 
 
 

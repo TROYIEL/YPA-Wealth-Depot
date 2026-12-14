@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Container from "@/components/ui/Container";
+import LoanDiskMembershipForm from "@/components/membership/LoanDiskMembershipForm";
 import {
   UserPlus,
   ShieldCheck,
@@ -235,6 +236,25 @@ export default function Membership() {
       </section>
 
       {/* CTA */}
+      <section id="membership-application" className="bg-slate-50 py-20">
+        <Container>
+          <div className="mx-auto max-w-4xl">
+            <div className="mb-8 text-center">
+              <h2 className="text-4xl font-bold text-slate-900">
+                Membership Application
+              </h2>
+              <p className="mt-4 text-slate-600">
+                Complete the form below to apply for membership.
+              </p>
+            </div>
+            <div className="overflow-hidden rounded-2xl bg-white p-4 shadow-xl sm:p-6">
+              <LoanDiskMembershipForm />
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* CTA */}
       <section className="relative overflow-hidden py-24">
         <Image
           src="/cta member.webp"
@@ -256,9 +276,9 @@ export default function Membership() {
               investment, and financial empowerment.
             </p>
 
-            <button className="mt-10 rounded-full bg-sky-500 px-10 py-4 font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-sky-600">
+            <a href="#membership-application" className="mt-10 inline-block rounded-full bg-sky-500 px-10 py-4 font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-sky-600">
               Apply For Membership
-            </button>
+            </a>
           </div>
         </Container>
       </section>

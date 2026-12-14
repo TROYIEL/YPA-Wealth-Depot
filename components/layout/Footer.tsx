@@ -7,7 +7,7 @@ export default function Footer() {
         <div>
           <h2 className="font-bold text-xl">YPA Wealth Depot</h2>
           <p className="mt-4 text-slate-400">
-            FANIANCE . GROWTH . IMPACT
+            FINANCE . GROWTH . IMPACT
           </p>
         </div>
 
@@ -24,11 +24,7 @@ export default function Footer() {
            Membership
            </Link>
            </li>
-            <li>
-            <Link href="/branches">
-          Branches
-          </Link>
-          </li>
+            {/* Branches link temporarily hidden. */}
           <li>
           <Link href="/news">
           News

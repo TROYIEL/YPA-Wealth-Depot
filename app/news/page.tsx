@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
+import { contentImage, getPublishedContent } from "@/lib/cms/public-content";
 import {
   Calendar,
   ArrowRight,
@@ -9,25 +10,47 @@ import {
   Megaphone,
 } from "lucide-react";
 
-export default function News() {
-  const news = [
+export const dynamic = "force-dynamic";
+
+export default async function News() {
+  const publishedNews = await getPublishedContent("news");
+  const publishedEvents = await getPublishedContent("event");
+  const featuredNews = publishedNews?.[0];
+  const news = publishedNews ? publishedNews.map((item) => ({
+    id: item.$id,
+    title: item.title,
+      date: item.eventDate || "Latest update",
+      summary: item.summary || "",
+    body: item.body || "",
+    image: contentImage(item.imageId, "/news1.webp"),
+    category: "News",
+  })) : [
     {
+      id: "fixed-deposit",
       title: "YPA Launches New Fixed Deposit Product",
       date: "15 July 2026",
       image: "/",
       category: "Products",
+      summary: "",
+      body: "",
     },
     {
+      id: "agm",
       title: "Annual General Meeting Successfully Held",
       date: "08 July 2026",
       image: "/",
       category: "Events",
+      summary: "",
+      body: "",
     },
     {
+      id: "membership-growth",
       title: "Membership Growth Reaches New Milestone",
       date: "01 July 2026",
       image: "/",
       category: "Membership",
+      summary: "",
+      body: "",
     },
   ];
 
@@ -64,13 +87,14 @@ export default function News() {
       </section>
 
       {/* Featured News */}
+      {(publishedNews === null || featuredNews) && (
       <section className="bg-white py-20">
         <Container>
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div className="relative h-112.5 overflow-hidden rounded-3xl">
               <Image
-                src="/"
-                alt="Featured News"
+                src={contentImage(featuredNews?.imageId, "/news1.webp")}
+                alt={featuredNews?.title || "Featured News"}
                 fill
                 className="object-cover"
               />
@@ -82,26 +106,25 @@ export default function News() {
               </span>
 
               <h2 className="mt-6 text-5xl font-bold text-slate-900">
-                Building Financial Freedom Through Community Wealth
+                {featuredNews?.title || "Building Financial Freedom Through Community Wealth"}
               </h2>
 
               <p className="mt-6 text-lg leading-8 text-slate-600">
-                YPA Wealth Depot continues to empower members through savings,
-                shares, investment opportunities and affordable loans that
-                promote sustainable financial growth.
+                {featuredNews?.summary || featuredNews?.body || "YPA Wealth Depot continues to empower members through savings, shares, investment opportunities and affordable loans that promote sustainable financial growth."}
               </p>
 
-              <button className="mt-8 flex items-center gap-2 rounded-full bg-sky-500 px-8 py-4 font-semibold text-white transition hover:bg-sky-600">
+              <a href="#news-list" className="mt-8 inline-flex items-center gap-2 rounded-full bg-sky-500 px-8 py-4 font-semibold text-white transition hover:bg-sky-600">
                 Read More
                 <ArrowRight size={18} />
-              </button>
+              </a>
             </div>
           </div>
         </Container>
       </section>
+      )}
 
       {/* Latest News */}
-      <section className="bg-slate-50 py-20">
+      <section id="news-list" className="bg-slate-50 py-20">
         <Container>
           <div className="text-center">
             <h2 className="text-5xl font-bold text-slate-900">
@@ -116,7 +139,7 @@ export default function News() {
           <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {news.map((item) => (
               <article
-                key={item.title}
+                key={item.id}
                 className="overflow-hidden rounded-3xl bg-white shadow-xl transition duration-300 hover:-translate-y-2"
               >
                 <div className="relative h-60">
@@ -136,6 +159,10 @@ export default function News() {
                   <h3 className="mt-4 text-2xl font-bold text-slate-900">
                     {item.title}
                   </h3>
+
+                  {item.summary && <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-600">{item.summary}</p>}
+
+                  {item.body && <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold text-sky-700">Read full story</summary><p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-600">{item.body}</p></details>}
 
                   <div className="mt-4 flex items-center gap-2 text-slate-500">
                     <Calendar size={18} />
@@ -158,6 +185,8 @@ export default function News() {
 
       {/* Announcements */}
       {/* Announcements */}
+      {publishedNews === null && (
+        <>
 <section className="bg-white py-24">
   <Container>
     <div className="text-center">
@@ -277,6 +306,8 @@ export default function News() {
     </div>
   </Container>
 </section>
+        </>
+      )}
 
 
       {/* Events */}
@@ -289,6 +320,20 @@ export default function News() {
           </div>
 
           <div className="mt-16 grid gap-8 md:grid-cols-3">
+            {publishedEvents ? publishedEvents.map((event) => (
+              <article key={event.$id} className="overflow-hidden rounded-3xl bg-white shadow-xl">
+                <div className="relative h-52 bg-slate-100">
+                  <Image src={contentImage(event.imageId, "/news2.webp")} alt={event.title} fill className="object-cover" />
+                </div>
+                <div className="p-7">
+                  <p className="text-sm font-semibold text-sky-700">{event.eventDate || "Date to be announced"}</p>
+                  <h3 className="mt-3 text-xl font-bold">{event.title}</h3>
+                  {event.location && <p className="mt-2 text-sm text-slate-500">{event.location}</p>}
+                  {event.summary && <p className="mt-3 text-sm leading-6 text-slate-600">{event.summary}</p>}
+                  {event.body && <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-sky-700">Event details</summary><p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{event.body}</p></details>}
+                </div>
+              </article>
+            )) : <>
             <div className="rounded-3xl bg-white p-8 shadow-xl">
               <div className="text-5xl font-bold text-sky-500">
                 12
@@ -318,12 +363,15 @@ export default function News() {
                 Investment Awareness Seminar
               </h3>
             </div>
+            </>}
           </div>
         </Container>
       </section>
 
 
       {/* News & Announcements */}
+      {publishedNews === null && (
+        <>
 <section className="bg-white py-24">
   <Container>
     <div className="text-center">
@@ -467,6 +515,8 @@ export default function News() {
     </div>
   </Container>
 </section>
+        </>
+      )}
 
       {/* CTA */}
       <section className="relative overflow-hidden py-24">

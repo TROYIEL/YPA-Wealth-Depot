@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Container from "@/components/ui/Container";
+import LoanDiskLoanForm from "@/components/loan/LoanDiskLoanForm";
 import { Building2, Car, CheckCircle, ShieldCheck } from "lucide-react";
 
 export default function Loans() {
@@ -31,7 +32,7 @@ export default function Loans() {
           <div className="max-w-4xl text-center text-white">
 
             <span className="
-              inline-block rounded-full 
+              inline-block rounded-full
               bg-white/10 px-6 py-2
               text-sm font-semibold uppercase
               tracking-[0.25em]
@@ -42,9 +43,9 @@ export default function Loans() {
 
 
             <h1 className="
-              mt-6 
-              text-5xl 
-              font-bold 
+              mt-6
+              text-5xl
+              font-bold
               md:text-6xl
             ">
               {title}
@@ -212,7 +213,7 @@ export default function Loans() {
             key={item}
             className="flex items-center gap-3 text-slate-700"
           >
-            <CheckCircle 
+            <CheckCircle
               className="text-sky-500"
               size={20}
             />
@@ -231,7 +232,7 @@ export default function Loans() {
         font-semibold
         text-sky-500
       ">
-       
+
       </p>
 
 
@@ -397,7 +398,7 @@ export default function Loans() {
         font-semibold
         text-white
       ">
-        
+
       </p>
 
 
@@ -505,54 +506,27 @@ export default function Loans() {
 
   <Container>
 
-    <div className="
-      relative
-      z-10
-      mx-auto
-      text-center
-      text-white
-     
-    ">
+    <div className="relative z-10 grid items-center gap-10 text-white md:grid-cols-2">
 
 
-      <h2 className="
-        text-4xl
-        font-bold
-        md:text-5xl
-      ">
-        Ready To Grow Your Future?
-      </h2>
+      <div className="text-center md:text-left">
+        <h2 className="text-4xl font-bold md:text-5xl">
+          Ready To Grow Your Future?
+        </h2>
 
 
-      <p className="
-        mx-auto
-        mt-6
-        max-w-2xl
-        text-lg
-        leading-8
-        text-white/85
-      ">
-      
-      </p>
+        <p className="mt-6 text-lg leading-8 text-white/85">
+          Complete the form to apply for a loan with YPA Wealth Depot.
+        </p>
 
 
 
-      <button className="
-        mt-10
-        rounded-full
-        bg-sky-500
-        px-10
-        py-4
-        font-semibold
-        text-white
-        shadow-lg
-        transition-all
-        duration-300
-        hover:-translate-y-1
-        hover:bg-sky-600
-      ">
-        Apply For A Loan
-      </button>
+
+      </div>
+
+      <div id="loan-application-form" className="overflow-hidden rounded-2xl bg-white p-4 shadow-xl sm:p-6">
+        <LoanDiskLoanForm />
+      </div>
 
 
     </div>

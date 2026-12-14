@@ -34,7 +34,7 @@ export default function Contact() {
       {/* Hero Section */}
       <section className="relative h-137.5 overflow-hidden">
         <Image
-          src="/"
+          src="/ACCESS BUIDLING.png"
           alt="Contact YPA Wealth Depot"
           fill
           priority
@@ -90,7 +90,7 @@ export default function Contact() {
               </h3>
 
               <p className="mt-3 text-slate-600">
-                +256 XXX XXX XXX
+                +256 774 350 727
               </p>
             </div>
 
@@ -120,7 +120,7 @@ export default function Contact() {
               </h3>
 
               <p className="mt-3 text-slate-600">
-                Masaka, Uganda
+                Rubaga Road Access Building 2nd Floor RM A5, Uganda
               </p>
             </div>
 
@@ -175,7 +175,6 @@ export default function Contact() {
                   <li>✓ Loan Enquiries</li>
                   <li>✓ Savings Products</li>
                   <li>✓ Shares & Investments</li>
-                  <li>✓ Branch Assistance</li>
                 </ul>
               </div>
             </div>
@@ -230,42 +229,7 @@ export default function Contact() {
       </section>
 
       {/* Branches */}
-      <section className="bg-white py-20">
-        <Container>
-          <div className="text-center">
-            <h2 className="text-5xl font-bold text-slate-900">
-              Visit Our Branches
-            </h2>
 
-            <p className="mx-auto mt-6 max-w-3xl text-slate-600">
-              We are available through our growing network of branches across
-              Uganda.
-            </p>
-          </div>
-
-          <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-            {branches.map((branch) => (
-              <div
-                key={branch.name}
-                className="rounded-3xl bg-slate-50 p-8 text-center shadow-lg transition duration-300 hover:-translate-y-2"
-              >
-                <Building2
-                  className="mx-auto text-sky-500"
-                  size={45}
-                />
-
-                <h3 className="mt-5 text-xl font-bold">
-                  {branch.name}
-                </h3>
-
-                <p className="mt-3 text-slate-600">
-                  {branch.location}
-                </p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
 
       {/* Map Section */}
       <section className="bg-slate-50 py-20">
@@ -290,7 +254,7 @@ export default function Contact() {
       {/* CTA */}
       <section className="relative overflow-hidden py-24">
         <Image
-          src="/"
+          src="/UPDATES.png"
           alt="Stay Updated"
           fill
           className="object-cover"

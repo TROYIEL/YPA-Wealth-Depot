@@ -1,5 +1,7 @@
 import AboutContent from "@/components/shared/AboutContent";
 
+export const dynamic = "force-dynamic";
+
 export default function AboutPage() {
   return (
     <AboutContent
