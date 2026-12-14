@@ -59,7 +59,7 @@ export default function TransferCard() {
 
         {/* Button */}
         <Link
-          href="/membership"
+          href="/membership#membership-application"
           className="mt-6 inline-flex items-center justify-center rounded-full bg-red-600 px-8 py-3 font-semibold text-white shadow-[0_0_18px_rgba(220,38,38,0.6)]"
         >
           Become a Member

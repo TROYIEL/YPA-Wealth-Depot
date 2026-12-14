@@ -29,10 +29,11 @@ export const navigation = [
       label: "Membership",
       href: "/membership",
     },
-    {
-      label: "Branches",
-      href: "/branches",
-    },
+    // Temporarily hidden from navigation.
+    // {
+    //   label: "Branches",
+    //   href: "/branches",
+    // },
     {
       label: "News",
       href: "/news",

@@ -6,7 +6,8 @@
         "dev": "next dev --turbopack",
         "build": "next build",
         "start": "next start",
-        "lint": "eslint"
+        "lint": "eslint",
+        "setup:cms": "node scripts/setup-cms.mjs"
     },
     "dependencies": {
         "@vercel/speed-insights": "^2.0.0",

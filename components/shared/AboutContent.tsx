@@ -2,6 +2,7 @@ import Image from "next/image";
 import Container from "@/components/ui/Container";
 import { Eye, Target } from "lucide-react";
 import Leadership from "@/components/shared/Leadership";
+import { cmsIsConfigured, contentImage, getPublishedContent } from "@/lib/cms/public-content";
 
 interface AboutContentProps {
   subtitle: string;
@@ -11,13 +12,15 @@ interface AboutContentProps {
   backgroundImage?: string;
 }
 
-export default function AboutContent({
+export default async function AboutContent({
   subtitle,
   title,
   description,
   currentPage = "About",
   backgroundImage = "/mission.webp",
 }: AboutContentProps) {
+  const managedTeam = await getPublishedContent("staff");
+  const cmsEnabled = cmsIsConfigured();
   return (
     <>
       <section className="relative min-h-125 overflow-hidden">
@@ -126,7 +129,14 @@ export default function AboutContent({
         </Container>
       </section>
 
-      <Leadership />
+      <Leadership cmsEnabled={cmsEnabled} managedTeam={(managedTeam || []).map((person) => ({
+        name: person.title,
+        role: person.role || "Team member",
+        image: contentImage(person.imageId, "/MD.webp"),
+        bio: person.body || person.summary || "",
+        experience: "",
+        email: person.email || "",
+      }))} />
     </>
   );
 }

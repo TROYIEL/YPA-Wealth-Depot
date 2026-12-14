@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import ScrollToTopButton from "@/components/layout/ScrollToTopButton";
+import SiteChrome from "@/components/layout/SiteChrome";
+import SiteFooter from "@/components/layout/SiteFooter";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const siteUrl = "https://www.ypawealthdepot.com/";
@@ -91,8 +90,8 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/YPA SACCO LOGO.ico",
-    apple: "/YPA SACCO LOGO.ico",
+    icon: "/YPA SACCO LOGO trans.ico",
+    apple: "/YPA SACCO LOGO trans.ico",
   },
 };
 
@@ -106,13 +105,12 @@ export default function RootLayout({
       <body className="overflow-x-hidden">
         <SpeedInsights />
 
-        <Header />
+        <SiteChrome />
 
         <main>{children}</main>
 
-        <ScrollToTopButton />
+        <SiteFooter />
 
-        <Footer />
       </body>
     </html>
   );

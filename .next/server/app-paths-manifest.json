@@ -1,5 +1,0 @@
-{
-  "/api/staff-payment/route": "app/api/staff-payment/route.js",
-  "/api/staff/route": "app/api/staff/route.js",
-  "/page": "app/page.js"
-}
