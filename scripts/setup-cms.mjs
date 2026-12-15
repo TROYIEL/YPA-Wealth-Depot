@@ -29,7 +29,7 @@ try {
 const collection = await databases.getCollection({ databaseId: APPWRITE_DATABASE_ID, collectionId: APPWRITE_CMS_COLLECTION_ID });
 for (const [key, size, required] of [
   ['kind', 20, true], ['title', 180, true], ['summary', 500, false], ['body', 10000, false],
-  ['imageId', 36, false], ['eventDate', 40, false], ['location', 180, false], ['role', 120, false], ['email', 254, false],
+  ['imageId', 36, false], ['eventDate', 40, false], ['location', 180, false], ['role', 120, false], ['email', 254, false], ['url', 500, false],
 ]) {
   if (!collection.attributes.some((attribute) => attribute.key === key)) {
     await databases.createStringAttribute({ databaseId: APPWRITE_DATABASE_ID, collectionId: APPWRITE_CMS_COLLECTION_ID, key, size, required });

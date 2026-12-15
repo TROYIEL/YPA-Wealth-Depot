@@ -6,6 +6,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   CalendarDays,
+  BadgePercent,
   Check,
   ChevronDown,
   FileText,
@@ -13,6 +14,7 @@ import {
   LoaderCircle,
   LogOut,
   Newspaper,
+  Megaphone,
   Plus,
   Search,
   ShieldCheck,
@@ -22,7 +24,8 @@ import {
   X,
 } from "lucide-react";
 
-type Kind = "news" | "event" | "staff";
+type Kind = "news" | "event" | "offer" | "ad" | "staff";
+type AdminRole = "super_admin" | "content_manager" | "media_manager";
 type ContentItem = {
   $id: string;
   $updatedAt?: string;
@@ -35,6 +38,7 @@ type ContentItem = {
   location?: string;
   role?: string;
   email?: string;
+  url?: string;
   published: boolean;
 };
 type MediaItem = { $id: string; name: string; mimeType: string; url: string; $createdAt?: string };
@@ -43,11 +47,14 @@ type Section = Kind | "media";
 const sections: { id: Section; label: string; icon: typeof Newspaper }[] = [
   { id: "news", label: "News & stories", icon: Newspaper },
   { id: "event", label: "Events", icon: CalendarDays },
+  { id: "offer", label: "Offers", icon: BadgePercent },
+  { id: "ad", label: "Website ads", icon: Megaphone },
   { id: "staff", label: "Staff directory", icon: Users },
   { id: "media", label: "Media library", icon: ImagePlus },
 ];
 
-const blankForm = { title: "", summary: "", body: "", imageId: "", eventDate: "", location: "", role: "", email: "", published: false };
+const blankForm = { title: "", summary: "", body: "", imageId: "", eventDate: "", location: "", role: "", email: "", url: "", published: false };
+const websiteUrl = process.env.NEXT_PUBLIC_WEBSITE_URL || "/";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
@@ -59,6 +66,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 export default function AdminDashboard() {
   const [configured, setConfigured] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [adminRole, setAdminRole] = useState<AdminRole | null>(null);
   const [checking, setChecking] = useState(true);
   const [activeSection, setActiveSection] = useState<Section>("news");
   const [items, setItems] = useState<ContentItem[]>([]);
@@ -83,11 +91,13 @@ export default function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    api<{ configured: boolean; authenticated: boolean }>("/api/admin/session")
+    api<{ configured: boolean; authenticated: boolean; role?: AdminRole }>("/api/admin/session")
       .then((result) => {
         setConfigured(result.configured);
         setAuthenticated(result.authenticated);
-        if (result.authenticated) return Promise.all([loadContent(), loadMedia()]);
+        if (result.role) setAdminRole(result.role);
+        if (result.role === "media_manager") setActiveSection("media");
+        if (result.authenticated) return result.role === "media_manager" ? loadMedia() : result.role === "content_manager" ? loadContent() : Promise.all([loadContent(), loadMedia()]);
       })
       .catch((cause) => setError(cause instanceof Error ? cause.message : "Could not connect to admin."))
       .finally(() => setChecking(false));
@@ -101,23 +111,27 @@ export default function AdminDashboard() {
     event.preventDefault();
     setBusy(true); setError("");
     try {
-      await api("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+      const session = await api<{ role: AdminRole }>("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
       setAuthenticated(true);
-      await Promise.all([loadContent(), loadMedia()]);
+      setAdminRole(session.role);
+      setActiveSection(session.role === "media_manager" ? "media" : "news");
+      if (session.role === "media_manager") await loadMedia();
+      else if (session.role === "content_manager") await loadContent();
+      else await Promise.all([loadContent(), loadMedia()]);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not sign in."); }
     finally { setBusy(false); }
   }
 
   async function signOut() {
     await api("/api/admin/logout", { method: "POST" });
-    setAuthenticated(false); setItems([]); setMedia([]);
+    setAuthenticated(false); setAdminRole(null); setItems([]); setMedia([]);
   }
 
   function openEditor(item?: ContentItem) {
     setEditing(item || null);
     setForm(item ? {
       title: item.title || "", summary: item.summary || "", body: item.body || "", imageId: item.imageId || "",
-      eventDate: item.eventDate || "", location: item.location || "", role: item.role || "", email: item.email || "", published: !!item.published,
+      eventDate: item.eventDate || "", location: item.location || "", role: item.role || "", email: item.email || "", url: item.url || "", published: !!item.published,
     } : blankForm);
     setError(""); setNotice(""); setModalOpen(true);
   }
@@ -164,18 +178,19 @@ export default function AdminDashboard() {
         <p className="text-sm font-bold uppercase tracking-[.2em] text-sky-700">YPA Wealth Depot</p>
         <h1 className="mt-2 text-3xl font-bold text-slate-900">Content studio</h1>
         <p className="mt-3 leading-6 text-slate-500">Sign in to manage your website’s stories, events, team and images.</p>
-        {!configured && <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Admin sign-in is not configured yet. Set <code>CMS_ADMIN_EMAIL</code>, <code>CMS_ADMIN_PASSWORD</code> and <code>CMS_SESSION_SECRET</code> in your server environment.</div>}
+        {!configured && <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Admin sign-in is not configured yet. Set <code>CMS_ADMIN_USERS</code> (or the single-admin email and password) and <code>CMS_SESSION_SECRET</code> in your server environment.</div>}
         {error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         <form onSubmit={signIn} className="mt-7 space-y-4">
           <label className="block text-sm font-semibold text-slate-700">Admin email<input required type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100" /></label>
           <label className="block text-sm font-semibold text-slate-700">Password<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100" /></label>
           <button disabled={busy || !configured} className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3.5 font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50">{busy && <LoaderCircle className="animate-spin" size={18} />} Sign in securely</button>
         </form>
-        <Link href="/" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-sky-700">Return to website <ArrowUpRight size={15} /></Link>
+        <Link href={websiteUrl} className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-sky-700">Return to website <ArrowUpRight size={15} /></Link>
       </div>
     </div>
   );
 
+  const allowedSections = sections.filter(({ id }) => adminRole === "super_admin" || (adminRole === "media_manager" ? id === "media" : id !== "media"));
   const activeMeta = sections.find((section) => section.id === activeSection)!;
   const ActiveIcon = activeMeta.icon;
   const publishedCount = items.filter((item) => item.published).length;
@@ -190,19 +205,19 @@ export default function AdminDashboard() {
           </Link>
           <div className="mt-12 px-3 text-[11px] font-bold uppercase tracking-[.2em] text-slate-500">Workspace</div>
           <nav className="mt-3 space-y-1">
-            {sections.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => { setActiveSection(id); setError(""); setNotice(""); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${activeSection === id ? "bg-sky-400 text-slate-950 shadow-lg shadow-sky-950/30" : "text-slate-300 hover:bg-white/8 hover:text-white"}`}><Icon size={19} />{label}{id === "media" && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-xs">{media.length}</span>}</button>)}
+            {allowedSections.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => { setActiveSection(id); setError(""); setNotice(""); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${activeSection === id ? "bg-sky-400 text-slate-950 shadow-lg shadow-sky-950/30" : "text-slate-300 hover:bg-white/8 hover:text-white"}`}><Icon size={19} />{label}{id === "media" && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-xs">{media.length}</span>}</button>)}
           </nav>
           <div className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-4"><div className="flex items-center gap-2 text-sm font-semibold"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Admin session</div><p className="mt-2 text-xs leading-5 text-slate-400">Your changes are saved to the website content database.</p><button onClick={signOut} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white"><LogOut size={16} /> Sign out</button></div>
         </aside>
 
         <section className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-9">
           <header className="flex flex-wrap items-center justify-between gap-4">
-            <div><p className="text-sm font-medium text-slate-500">YPA Wealth Depot / Admin</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">Content studio</h1></div>
-            <div className="flex items-center gap-2"><Link href="/" target="_blank" className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-sky-300 sm:flex">View website <ArrowUpRight size={16} /></Link><button onClick={signOut} aria-label="Sign out" className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 lg:hidden"><LogOut size={18} /></button></div>
+            <div><p className="text-sm font-medium text-slate-500">YPA Wealth Depot / Admin · {adminRole?.replaceAll("_", " ")}</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">Content studio</h1></div>
+            <div className="flex items-center gap-2"><Link href={websiteUrl} target="_blank" className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-sky-300 sm:flex">View website <ArrowUpRight size={16} /></Link><button onClick={signOut} aria-label="Sign out" className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 lg:hidden"><LogOut size={18} /></button></div>
           </header>
 
           <nav className="mt-6 flex gap-2 overflow-x-auto pb-1 lg:hidden" aria-label="Dashboard sections">
-            {sections.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => setActiveSection(id)} className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${activeSection === id ? "bg-slate-950 text-white" : "border border-slate-200 bg-white text-slate-600"}`}><Icon size={16} />{label}</button>)}
+            {allowedSections.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => setActiveSection(id)} className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${activeSection === id ? "bg-slate-950 text-white" : "border border-slate-200 bg-white text-slate-600"}`}><Icon size={16} />{label}</button>)}
           </nav>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -238,6 +253,8 @@ export default function AdminDashboard() {
           <label className="block text-sm font-semibold">{activeSection === "staff" ? "Full name" : "Title"}<input required maxLength={180} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder={activeSection === "staff" ? "Staff member name" : "Write a clear, descriptive title"} /></label>
           {activeSection === "staff" ? <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-semibold">Role<input value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="e.g. Branch Manager" /></label><label className="block text-sm font-semibold">Work email<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="name@ypawealthdepot.com" /></label></div> : <label className="block text-sm font-semibold">Short summary<textarea rows={2} maxLength={500} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="A short introduction for the website" /></label>}
           {activeSection === "event" && <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-semibold">Date and time<input value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="e.g. 15 Dec 2026, 10:00 AM" /></label><label className="block text-sm font-semibold">Location<input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="Venue or online" /></label></div>}
+          {activeSection === "offer" && <label className="block text-sm font-semibold">Offer period / expiry<input value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="e.g. December 1–31, 2026" /></label>}
+          {activeSection === "ad" && <label className="block text-sm font-semibold">Destination URL<input type="url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="https://www.ypawealthdepot.com/..." /></label>}
           {activeSection === "news" && <label className="block text-sm font-semibold">Display date<input value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="e.g. 02 Dec 2026" /></label>}
           {activeSection !== "staff" && <label className="block text-sm font-semibold">Article / event details<textarea rows={5} maxLength={10000} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} className="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="Add the full story or event details" /></label>}
           {activeSection === "staff" && <label className="block text-sm font-semibold">Profile summary<textarea rows={4} maxLength={10000} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} className="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-sky-500" placeholder="Introduce this team member" /></label>}

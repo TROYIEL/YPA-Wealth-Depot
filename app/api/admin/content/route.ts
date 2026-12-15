@@ -1,10 +1,10 @@
 import { ID, Query } from "node-appwrite";
-import { isCmsAdmin } from "@/lib/cms/auth";
+import { hasCmsRole } from "@/lib/cms/auth";
 import { cmsServices } from "@/lib/cms/config";
 import { cmsKinds, sanitizeContent } from "@/lib/cms/content";
 
 export async function GET() {
-  if (!(await isCmsAdmin())) return Response.json({ error: "Sign in required." }, { status: 401 });
+  if (!(await hasCmsRole("content_manager"))) return Response.json({ error: "Sign in required or your role cannot manage content." }, { status: 401 });
   try {
     const { databases, databaseId, collectionId } = cmsServices();
     const result = await databases.listDocuments({
@@ -20,7 +20,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!(await isCmsAdmin())) return Response.json({ error: "Sign in required." }, { status: 401 });
+  if (!(await hasCmsRole("content_manager"))) return Response.json({ error: "Sign in required or your role cannot manage content." }, { status: 401 });
   const body = await request.json().catch(() => null);
   if (!body || !cmsKinds.includes(body.kind) || typeof body.title !== "string" || !body.title.trim()) {
     return Response.json({ error: "Choose a content type and enter a title or name." }, { status: 400 });

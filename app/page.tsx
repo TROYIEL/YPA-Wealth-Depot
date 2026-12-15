@@ -9,6 +9,9 @@ import FloatingWithdrawalButton from "@/components/FloatingWithdrawalButton"
 import Head from "next/head";
 import AdvertSlider from "@/components/shared/AdvertSlider";
 import FloatingStaffPaymentButton from "@/components/FloatingStaffPaymentButton";
+import ManagedOffersAds from "@/components/shared/ManagedOffersAds";
+
+export const dynamic = "force-dynamic";
 
 <Head>
   <link rel="icon" href="/logo.ico" />
@@ -21,6 +24,7 @@ export default function Home() {
       <InfoCards />
       <MembershipJourney />
       <Newscard  />
+      <ManagedOffersAds />
       <LandingPattern />
       <AdvertSlider />
      {/* <FloatingStaffPaymentButton /> 

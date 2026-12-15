@@ -1,11 +1,11 @@
-import { isCmsAdmin } from "@/lib/cms/auth";
+import { hasCmsRole } from "@/lib/cms/auth";
 import { cmsServices } from "@/lib/cms/config";
 import { cmsKinds, sanitizeContent } from "@/lib/cms/content";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: RouteContext) {
-  if (!(await isCmsAdmin())) return Response.json({ error: "Sign in required." }, { status: 401 });
+  if (!(await hasCmsRole("content_manager"))) return Response.json({ error: "Sign in required or your role cannot manage content." }, { status: 401 });
   const body = await request.json().catch(() => null);
   if (!body || !cmsKinds.includes(body.kind) || typeof body.title !== "string" || !body.title.trim()) {
     return Response.json({ error: "Choose a content type and enter a title or name." }, { status: 400 });
@@ -22,7 +22,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
-  if (!(await isCmsAdmin())) return Response.json({ error: "Sign in required." }, { status: 401 });
+  if (!(await hasCmsRole("content_manager"))) return Response.json({ error: "Sign in required or your role cannot manage content." }, { status: 401 });
   try {
     const { id } = await params;
     const { databases, databaseId, collectionId } = cmsServices();

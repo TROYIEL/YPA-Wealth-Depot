@@ -4,7 +4,7 @@ import { Query, type Models } from "node-appwrite";
 import { cmsServices } from "@/lib/cms/config";
 
 export type PublishedContent = Models.Document & {
-  kind: "news" | "event" | "staff";
+  kind: "news" | "event" | "offer" | "ad" | "staff";
   title: string;
   summary?: string;
   body?: string;
@@ -13,6 +13,7 @@ export type PublishedContent = Models.Document & {
   location?: string;
   role?: string;
   email?: string;
+  url?: string;
   published: boolean;
 };
 

@@ -1,10 +1,10 @@
 import { ID, Query } from "node-appwrite";
 import { InputFile } from "node-appwrite/file";
-import { isCmsAdmin } from "@/lib/cms/auth";
+import { hasCmsRole } from "@/lib/cms/auth";
 import { cmsServices } from "@/lib/cms/config";
 
 export async function GET() {
-  if (!(await isCmsAdmin())) return Response.json({ error: "Sign in required." }, { status: 401 });
+  if (!(await hasCmsRole("media_manager"))) return Response.json({ error: "Sign in required or your role cannot manage media." }, { status: 401 });
   try {
     const { storage, bucketId } = cmsServices();
     const result = await storage.listFiles({ bucketId, queries: [Query.orderDesc("$createdAt"), Query.limit(100)] });
@@ -16,7 +16,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!(await isCmsAdmin())) return Response.json({ error: "Sign in required." }, { status: 401 });
+  if (!(await hasCmsRole("media_manager"))) return Response.json({ error: "Sign in required or your role cannot manage media." }, { status: 401 });
   const data = await request.formData();
   const file = data.get("file");
   if (!(file instanceof File) || !file.type.startsWith("image/")) {

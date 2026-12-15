@@ -1,10 +1,10 @@
-import { isCmsAdmin } from "@/lib/cms/auth";
+import { hasCmsRole } from "@/lib/cms/auth";
 import { cmsServices } from "@/lib/cms/config";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
-  if (!(await isCmsAdmin())) return Response.json({ error: "Sign in required." }, { status: 401 });
+  if (!(await hasCmsRole("media_manager"))) return Response.json({ error: "Sign in required or your role cannot manage media." }, { status: 401 });
   try {
     const { id } = await params;
     const { storage, bucketId } = cmsServices();
